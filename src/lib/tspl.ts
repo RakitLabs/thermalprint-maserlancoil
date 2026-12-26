@@ -1,4 +1,4 @@
-export type PrintConfig={width:number;height:number;gap:number;threshold:number};
+export type PrintConfig={width:number;height:number;gap:number;threshold:number;copies:number};
 export function makeTspl(canvas:HTMLCanvasElement,cfg:PrintConfig):Uint8Array{
  const w=Math.round(cfg.width*8),h=Math.round(cfg.height*8);
  const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
