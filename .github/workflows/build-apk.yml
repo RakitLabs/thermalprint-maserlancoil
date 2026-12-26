@@ -37,7 +37,12 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
       - name: Generate Android app icons
-        run: npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000'
+        run: |
+          if [ -f assets/icon.png ] || [ -f assets/logo.png ]; then
+            npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000'
+          else
+            echo 'Logo source assets/icon.png or assets/logo.png not found; keeping Capacitor default icons.'
+          fi
       - name: Patch Android manifest and register native printer plugin
         run: node scripts/patch-android.mjs
       - name: Sync Capacitor
