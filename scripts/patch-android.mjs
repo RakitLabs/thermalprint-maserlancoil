@@ -8,7 +8,7 @@ const permissions=[
  '    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />',
  '    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />',
  '    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />',
- '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />'
+ '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />',\n '    <uses-permission android:name="android.permission.INTERNET" />'
 ];
 let updated=manifest;
 for(const p of permissions){const name=p.match(/android:name="([^"]+)"/)[1];if(!updated.includes(name))updated=updated.replace('<application',p+'\n    <application');}
