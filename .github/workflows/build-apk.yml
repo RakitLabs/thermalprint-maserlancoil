@@ -29,7 +29,9 @@ jobs:
         with:
           packages: platform-tools
       - name: Install Android platform and build tools
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'\n      - name: Install dependencies\n        run: npm install
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Install dependencies
+        run: npm install
       - name: Build web app
         run: npm run build
       - name: Add Android platform
