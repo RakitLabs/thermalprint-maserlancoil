@@ -2,7 +2,7 @@ package com.rakitlabs.thermalprintstudio;
 
 import android.content.Intent;
 import android.os.ParcelFileDescriptor;
-import android.print.PrintJob;
+import android.printservice.PrintJob;
 import android.print.PrinterId;
 import android.print.PrinterInfo;
 import android.printservice.PrintService;
