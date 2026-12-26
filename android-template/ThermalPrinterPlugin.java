@@ -1,4 +1,14 @@
 import java.io.OutputStream;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Intent;
+import android.net.Uri;
+import android.content.pm.PackageManager;
+import androidx.core.content.ContextCompat;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -25,7 +35,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
     name = "ThermalPrinter",
     permissions = {
         @Permission(alias = "bluetooth", strings = { Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN }),
-        @Permission(alias = "legacyLocation", strings = { Manifest.permission.ACCESS_FINE_LOCATION })
+        @Permission(alias = "legacyLocation", strings = { Manifest.permission.ACCESS_FINE_LOCATION }),
+        @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS })
     }
 )
 public class ThermalPrinterPlugin extends Plugin {
@@ -129,4 +140,32 @@ public class ThermalPrinterPlugin extends Plugin {
             }catch(Exception e){call.reject("Gagal mengirim TSPL ke printer jaringan: "+e.getMessage(),e);}
         });
     }
+    @PluginMethod public void getIncomingDocument(PluginCall call) {
+        try {
+            Intent intent=getActivity().getIntent(); String path=intent.getStringExtra("thermalprint_file_path");
+            String mime=intent.getStringExtra("thermalprint_mime"); String name=intent.getStringExtra("thermalprint_name"); InputStream in=null;
+            if(path!=null) in=new FileInputStream(path); else {
+                Uri uri=intent.getData();
+                if(uri==null && Intent.ACTION_SEND.equals(intent.getAction())) { Object stream=intent.getParcelableExtra(Intent.EXTRA_STREAM); if(stream instanceof Uri) uri=(Uri)stream; }
+                if(uri!=null) in=getContext().getContentResolver().openInputStream(uri); if(mime==null) mime=intent.getType();
+            }
+            if(in==null){call.resolve(new JSObject());return;} ByteArrayOutputStream out=new ByteArrayOutputStream(); byte[] b=new byte[8192]; int n;
+            while((n=in.read(b))!=-1) out.write(b,0,n); in.close();
+            JSObject r=new JSObject(); r.put("base64",android.util.Base64.encodeToString(out.toByteArray(),android.util.Base64.NO_WRAP));
+            r.put("mimeType",mime==null?"application/pdf":mime); r.put("name",name==null?"dokumen":name);
+            intent.removeExtra("thermalprint_file_path"); call.resolve(r);
+        } catch(Exception e){call.reject("Gagal membuka dokumen Android: "+e.getMessage(),e);}
+    }
+    @PluginMethod public void requestPrintNotifications(PluginCall call) {
+        if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(getContext(),Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) requestPermissionForAlias("notifications",call,"notificationPermissionResult"); else call.resolve();
+    }
+    @PermissionCallback private void notificationPermissionResult(PluginCall call){call.resolve();}
+    @PluginMethod public void updatePrintNotification(PluginCall call) {
+        if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(getContext(),Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){call.resolve();return;}
+        String msg=call.getString("message","Mencetak dokumen…"); NotificationManager nm=(NotificationManager)getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+        if(Build.VERSION.SDK_INT>=26) nm.createNotificationChannel(new NotificationChannel("thermal_print","Progres cetak",NotificationManager.IMPORTANCE_LOW));
+        Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(getContext(),"thermal_print"):new Notification.Builder(getContext());
+        nm.notify(7319,nb.setSmallIcon(getContext().getApplicationInfo().icon).setContentTitle("ThermalPrint Studio").setContentText(msg).setOngoing(true).build()); call.resolve();
+    }
+    @PluginMethod public void clearPrintNotification(PluginCall call){((NotificationManager)getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE)).cancel(7319);call.resolve();}
 }
