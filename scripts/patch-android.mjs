@@ -25,7 +25,8 @@ if(!plugin.startsWith('package ')) plugin='package com.rakitlabs.thermalprintstu
 if(!plugin.includes('import com.getcapacitor.PermissionState;')) plugin=plugin.replace('import com.getcapacitor.Plugin;','import com.getcapacitor.Plugin;\nimport com.getcapacitor.PermissionState;');
 fs.writeFileSync(path.join(javaDir,'ThermalPrinterPlugin.java'),plugin);
 fs.copyFileSync('android-template/ThermalPrintPrintService.java',path.join(javaDir,'ThermalPrintPrintService.java'));
-fs.writeFileSync(path.join(javaDir,'MainActivity.java'),"package com.rakitlabs.thermalprintstudio;\n\nimport android.os.Bundle;\nimport android.content.Intent;\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {\n    @Override public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(ThermalPrinterPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n    @Override protected void onNewIntent(Intent intent) {\n        super.onNewIntent(intent);\n        setIntent(intent);\n    }\n}");
+fs.writeFileSync(path.join(javaDir,'MainActivity.java'),"package com.rakitlabs.thermalprintstudio;\n\nimport android.os.Bundle;\nimport android.content.Intent;\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {\n    @Override public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(ThermalPrinterPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n    @Override protected void onNewIntent(Intent intent) {\n        super.onNewIntent(intent);\n        setIntent(intent);
+        if (getBridge() != null) getBridge().triggerWindowJSEvent("thermalprint-incoming");\n    }\n}");
 fs.mkdirSync('android/app/src/main/res/xml',{recursive:true});
 fs.copyFileSync('android-template/thermal_print_service.xml','android/app/src/main/res/xml/thermal_print_service.xml');
 console.log('Android PrintService, PDF/image share targets and notifications patched.');
