@@ -10,7 +10,7 @@ interface NativePrinter {
 }
 const Native=registerPlugin<NativePrinter>('ThermalPrinter');
 export const isNativeAndroid=()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android';
-export async function requestBluetoothPermissions(){if(!isNativeAndroid())throw new Error('Bluetooth SPP hanya tersedia pada APK Android.');const r=await Native.requestBluetoothPermissions();if(!r.granted)throw new Error(r.message||'Izin Nearby devices / Perangkat di sekitar belum diberikan.');}
+export async function requestBluetoothPermissions(){if(!isNativeAndroid())throw new Error('Bluetooth SPP hanya tersedia pada APK Android.');try{const r=await Native.requestBluetoothPermissions();if(!r.granted)throw new Error('denied');}catch(e){throw new Error('Izin Nearby devices / Perangkat di sekitar belum diberikan. Izinkan Bluetooth saat dialog muncul atau aktifkan izin Perangkat di sekitar pada Pengaturan aplikasi.');}}
 export async function listPaired():Promise<PairedDevice[]>{await requestBluetoothPermissions();const r=await Native.listPaired();return r.devices||[];}
 export async function connect(address:string){await requestBluetoothPermissions();await Native.connect({address});}
 export async function disconnect(){await Native.disconnect();}
