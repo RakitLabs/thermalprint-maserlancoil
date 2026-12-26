@@ -24,7 +24,7 @@ if (!plugin.startsWith('package com.rakitlabs.thermalprintstudio;')) {
   plugin = 'package com.rakitlabs.thermalprintstudio;\n\n' + plugin;
 }
 if (!plugin.includes('import com.getcapacitor.PermissionState;')) {
-  plugin = plugin.replace('import com.getcapacitor.PermissionCallback;', 'import com.getcapacitor.PermissionCallback;\nimport com.getcapacitor.PermissionState;');
+  plugin = plugin.replace('import com.getcapacitor.Plugin;', 'import com.getcapacitor.Plugin;\nimport com.getcapacitor.PermissionState;');
 }
 fs.writeFileSync(path.join(javaDir, 'ThermalPrinterPlugin.java'), plugin);
 
