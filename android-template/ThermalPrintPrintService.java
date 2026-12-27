@@ -5,6 +5,7 @@ import android.os.ParcelFileDescriptor;
 import android.printservice.PrintJob;
 import android.print.PrinterId;
 import android.print.PrinterInfo;
+import android.print.PrintAttributes;
 import android.printservice.PrintService;
 import android.printservice.PrinterDiscoverySession;
 import java.io.File;
@@ -37,8 +38,19 @@ public class ThermalPrintPrintService extends PrintService {
   private final class Discovery extends PrinterDiscoverySession {
     @Override public void onStartPrinterDiscovery(java.util.List<PrinterId> priority) {
       PrinterId id = generatePrinterId("thermalprint-studio");
+      PrintAttributes.MediaSize a6 = PrintAttributes.MediaSize.ISO_A6;
+      PrintAttributes.MediaSize mm70x50 = new PrintAttributes.MediaSize("thermal_70x50", "70 × 50 mm", 2756, 1969);
+      PrintAttributes.MediaSize mm100x150 = new PrintAttributes.MediaSize("thermal_100x150", "100 × 150 mm", 3937, 5906);
+      PrintAttributes.MediaSize mm40x30 = new PrintAttributes.MediaSize("thermal_40x30", "40 × 30 mm", 1575, 1181);
+      PrintAttributes.MediaSize inch3x3 = new PrintAttributes.MediaSize("thermal_3x3", "3 × 3 in", 3000, 3000);
+      PrintAttributes.Resolution dpi203 = new PrintAttributes.Resolution("thermal_203dpi", "203 dpi", 203, 203);
+      android.print.PrinterCapabilitiesInfo capabilities = new android.print.PrinterCapabilitiesInfo.Builder(id)
+        .addMediaSize(a6, true).addMediaSize(mm70x50, false).addMediaSize(mm100x150, false)
+        .addMediaSize(mm40x30, false).addMediaSize(inch3x3, false)
+        .addResolution(dpi203, true).setColorModes(PrintAttributes.COLOR_MODE_MONOCHROME, PrintAttributes.COLOR_MODE_MONOCHROME)
+        .setMinMargins(PrintAttributes.Margins.NO_MARGINS).build();
       PrinterInfo info = new PrinterInfo.Builder(id, "ThermalPrint Studio", PrinterInfo.STATUS_IDLE)
-        .setDescription("Kirim PDF ke ThermalPrint Studio untuk cetak label thermal").build();
+        .setDescription("A6, 70×50, 100×150, 40×30 mm, dan 3×3 in").setCapabilities(capabilities).build();
       addPrinters(Collections.singletonList(info));
     }
     @Override public void onStopPrinterDiscovery() {}
