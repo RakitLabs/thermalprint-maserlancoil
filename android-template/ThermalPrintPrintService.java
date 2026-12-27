@@ -109,4 +109,3 @@ public class ThermalPrintPrintService extends PrintService {
     @Override public void onDestroy() {}
   }
 }
-}
