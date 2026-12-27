@@ -10,7 +10,8 @@ const permissions=[
 ['android.permission.BLUETOOTH_SCAN','<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />'],
 ['android.permission.ACCESS_FINE_LOCATION','<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />'],
 ['android.permission.INTERNET','<uses-permission android:name="android.permission.INTERNET" />'],
-['android.permission.POST_NOTIFICATIONS','<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />']];
+['android.permission.POST_NOTIFICATIONS','<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'],
+['android.permission.USE_FULL_SCREEN_INTENT','<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />']];
 for(const [name,line] of permissions) if(!manifest.includes('android:name="'+name+'"')) manifest=manifest.replace('<application','    '+line+nl+'    <application');
 const start=manifest.indexOf('<activity'); const end=manifest.indexOf('</activity>',start);
 if(start>=0 && end>=0 && !manifest.slice(start,end).includes('android.intent.action.SEND')) {
